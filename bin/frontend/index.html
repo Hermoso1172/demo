@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Login</h1>
+
+    <form id="loginForm">
+        <label for="email">Email:</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" placeholder="Enter your password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p style="text-align:center;">Don't have an account? <a href="signup.html">Sign Up</a></p>
+
+    <script>
+        const apiUrl = 'http://localhost:8080/api/users/login'; // make sure your backend has /login endpoint
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const user = {
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value
+            };
+
+           fetch(apiUrl, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(user)
+})
+            .then(res => res.text())
+            .then(status => {
+                if (status === "success") {
+                    alert('Login successful!');
+                    window.location.href = 'product.html';
+                } else if (status === "invalid") {
+                    alert('Invalid email or password');
+                } else {
+                    alert('Something went wrong');
+                }
+            })
+            .catch(err => console.error(err));
+
+        });
+    </script>
+</body>
+</html>

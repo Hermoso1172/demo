@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Ordering App</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-color: #f7f7f7;
+}
+
+/* Heading */
+h1 {
+    text-align: center;
+    margin: 20px 0;
+    color: #333;
+}
+
+/* Logout button fixed at top-right */
+#logoutBtn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 8px 14px;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    z-index: 1001;
+    transition: background 0.3s;
+}
+
+#logoutBtn:hover {
+    background-color: #c82333;
+}
+
+/* Grid container */
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+    padding: 20px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* Product card */
+.product-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+}
+
+.product-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    background-color: #eee; 
+}
+
+.product-name {
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+    text-align: center;
+}
+
+.product-desc {
+    font-size: 0.9rem;
+    color: #555;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.product-price {
+    font-weight: bold;
+    color: #28a745;
+    margin-bottom: 10px;
+}
+
+.product-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.product-actions input[type="number"] {
+    width: 50px;
+    padding: 5px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    text-align: center;
+}
+
+.product-actions button {
+    padding: 6px 12px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.product-actions button:hover {
+    background-color: #0056b3;
+}
+
+/* Confirmation modal */
+#purchaseModal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    backdrop-filter: blur(5px);  
+    -webkit-backdrop-filter: blur(5px);
+    background-color: rgba(0,0,0,0.4); 
+    justify-content: center;
+    align-items: center;
+}
+
+#purchaseModal .modal-content {
+    background: white;
+    width: 500px;
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    gap: 20px;
+}
+
+#purchaseModal img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.modal-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.modal-details h2 {
+    margin: 0 0 5px 0;
+}
+
+.modal-details p {
+    margin: 5px 0;
+    color: #555;
+}
+
+.modal-details .quantity-total {
+    margin: 10px 0;
+}
+
+#modalQty, #modalTotal {
+    color: #28a745; /* green for quantity and total */
+    font-weight: bold;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.modal-actions button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.modal-actions .cancel-btn {
+    background: #dc3545;
+    color: white;
+}
+
+.modal-actions .cancel-btn:hover {
+    background-color: #c82333;
+}
+
+.modal-actions .purchase-btn {
+    background: #28a745;
+    color: white;
+}
+
+.modal-actions .purchase-btn:hover {
+    background-color: #218838;
+}
+
+/* Responsive */
+@media screen and (max-width: 600px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+    .product-card img {
+        height: 200px;
+    }
+    #purchaseModal .modal-content {
+        flex-direction: column;
+        width: 90%;
+        align-items: center;
+    }
+    #purchaseModal img {
+        margin-bottom: 15px;
+    }
+    .modal-details {
+        width: 100%;
+    }
+}
+</style>
+</head>
+<body>
+
+<h1>Order Your Favorite Products</h1>
+
+<!-- Logout Button -->
+<button id="logoutBtn" onclick="logout()">Logout</button>
+
+<div class="products-grid" id="productsGrid"></div>
+
+<!-- Purchase Confirmation Modal -->
+<div id="purchaseModal">
+    <div class="modal-content">
+        <img id="modalImage" src="" alt="Product Image">
+        <div class="modal-details">
+            <div>
+                <h2 id="modalName"></h2>
+                <p id="modalDesc"></p>
+                <p class="quantity-total">Quantity: <span id="modalQty"></span></p>
+                <p class="quantity-total">Total: $<span id="modalTotal"></span></p>
+            </div>
+            <div class="modal-actions">
+                <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+                <button class="purchase-btn" onclick="confirmPurchase()">Purchase</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const apiUrl = 'http://localhost:8080/api/products';
+const purchaseUrl = 'http://localhost:8080/api/purchase';
+
+let selectedProduct = null;
+let selectedQuantity = 1;
+let products = [];
+
+// Load products
+function loadProducts() {
+    fetch(apiUrl)
+        .then(res => res.json())
+        .then(data => {
+            products = data;
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            products.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                const imgSrc = p.imageBase64 ? p.imageBase64 : `https://via.placeholder.com/200x150.png?text=${encodeURIComponent(p.name)}`;
+                card.innerHTML = `
+                    <img src="${imgSrc}" alt="${p.name}">
+                    <div class="product-name">${p.name}</div>
+                    <div class="product-desc">${p.description}</div>
+                    <div class="product-price">$${p.price.toFixed(2)}</div>
+                    <div class="product-actions">
+                        <input type="number" min="1" value="1" id="qty-${p.id}">
+                        <button type="button" onclick="openPurchaseModal(${p.id})">Buy</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        })
+        .catch(err => console.error('Error loading products:', err));
+}
+
+// Open modal
+function openPurchaseModal(productId) {
+    const qtyInput = document.getElementById(`qty-${productId}`);
+    const quantity = parseInt(qtyInput.value);
+    selectedQuantity = quantity;
+
+    const product = products.find(p => p.id === productId);
+    selectedProduct = product;
+
+    const imgSrc = product.imageBase64 ? product.imageBase64 : `https://via.placeholder.com/150.png?text=${encodeURIComponent(product.name)}`;
+
+    document.getElementById('modalImage').src = imgSrc;
+    document.getElementById('modalName').innerText = product.name;
+    document.getElementById('modalDesc').innerText = product.description;
+    document.getElementById('modalQty').innerText = quantity;
+    document.getElementById('modalTotal').innerText = (product.price * quantity).toFixed(2);
+
+    document.getElementById('purchaseModal').style.display = 'flex';
+}
+
+// Close modal
+function closeModal() {
+    document.getElementById('purchaseModal').style.display = 'none';
+}
+
+// Confirm purchase
+function confirmPurchase() {
+    fetch(purchaseUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: selectedProduct.id, quantity: selectedQuantity })
+    })
+    .then(res => {
+        if (!res.ok) throw new Error('Purchase failed');
+        return res.json();
+    })
+    .then(() => {
+        closeModal();
+        alert('Purchase successful!');
+    })
+    .catch(err => {
+        alert('Error purchasing product');
+        console.error(err);
+    });
+}
+
+// Logout
+function logout() {
+    alert('Logged out successfully!');
+    window.location.href = './index.html';
+}
+
+// Ensure modal is hidden on page load
+window.onload = () => {
+    loadProducts();
+    document.getElementById('purchaseModal').style.display = 'none';
+};
+</script>
+
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - View Users</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Global styles */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f7f7f7;
+        }
+
+        a {
+            text-decoration: none;
+            color: white;
+            display: block;
+            padding: 15px 20px;
+        }
+
+        a:hover {
+            background: #495057;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 200px;
+            height: 100%;
+            background: #343a40;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            color: white;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 20px;
+        }
+
+        /* Main content */
+        .main {
+            margin-left: 200px;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #eee;
+        }
+
+/* Logout button styling (same as products page) */
+.sidebar button#logoutBtn {
+    margin-top: auto;        /* push to bottom */
+    margin-bottom: 20px;     /* spacing from bottom */
+    margin-left: auto;        /* center horizontally */
+    margin-right: auto;       /* center horizontally */
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 5px;
+    width: 120px;             /* fixed smaller width */
+    transition: background 0.3s;
+    display: block;
+    text-align: center;
+}
+
+.sidebar button#logoutBtn:hover {
+    background: #c82333;
+}
+
+.sidebar button#logoutBtn:focus {
+    outline: none;
+}
+
+
+        /* Responsive */
+        @media screen and (max-width: 600px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .main {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar Navigation -->
+<div class="sidebar">
+    <h2>Admin Panel</h2>
+    <a href="products.html">View Products</a>
+    <a href="users.html">View Users</a>
+
+    <!-- Logout Button -->
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+</div>
+<!-- Main Content -->
+<div class="main">
+    <h1>All Users</h1>
+
+    <!-- Users Table -->
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody id="usersTable"></tbody>
+    </table>
+</div>
+
+<script>
+const userApi = 'http://localhost:8080/api/users';
+// Logout function
+function logout() {
+    // For now, just redirect to login.html
+    window.location.href = '../admin-login.html';
+}
+// Load all users from the backend
+function loadUsers() {
+    fetch(userApi)
+        .then(res => {
+            if (!res.ok) throw new Error('Network response was not ok');
+            return res.json();
+        })
+        .then(users => {
+            const tbody = document.getElementById('usersTable');
+            tbody.innerHTML = '';
+
+            users.forEach(u => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${u.id}</td>
+                    <td>${u.name}</td>
+                    <td>${u.email}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        })
+        .catch(err => console.error('Error loading users:', err));
+}
+
+// Load users on page load
+window.onload = loadUsers;
+</script>
+
+</body>
+</html>

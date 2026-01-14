@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel - Manage Products</title>
+<style>
+body { font-family: Arial; margin: 0; background: #f7f7f7; }
+.sidebar { position: fixed; left:0; top:0; width:200px; height:100%; background:#343a40; display:flex; flex-direction:column; }
+.sidebar h2 { color:white; text-align:center; margin:20px 0; font-size:20px; }
+.sidebar a { color:white; text-decoration:none; padding:15px 20px; display:block; }
+.sidebar a:hover { background:#495057; }
+.sidebar button#logoutBtn { margin-top:auto; margin-bottom:20px; margin-left:auto; margin-right:auto; background:#dc3545; color:white; border:none; padding:6px 10px; font-size:13px; cursor:pointer; border-radius:5px; width:120px; }
+.sidebar button#logoutBtn:hover { background:#c82333; }
+.main { margin-left:200px; padding:20px; }
+h1 { text-align:center; margin-bottom:20px; }
+.table-container { position:relative; margin-top:20px; }
+table { width:100%; border-collapse:collapse; background:white; }
+th, td { border:1px solid #ccc; padding:10px; text-align:center; }
+th { background:#eee; }
+.actions button { margin:0 3px; padding:5px 10px; }
+.actions button:first-child { background:#ffc107; color:black; }
+.actions button:last-child { background:#dc3545; color:white; }
+.actions button:last-child:hover { background:#c82333; }
+#addProductBtn { position:absolute; top:-50px; right:0; padding:8px 12px; background:#28a745; color:white; border:none; border-radius:50%; font-size:18px; cursor:pointer; width:40px; height:40px; display:flex; align-items:center; justify-content:center; }
+#addProductBtn:hover { background:#218838; }
+#addProductBtn::before { content:"+"; font-weight:bold; font-size:24px; }
+.modal { display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; background: rgba(0,0,0,0.5); }
+.modal-content { background:white; width:400px; margin:10% auto; padding:20px; border-radius:8px; position:relative; }
+.modal-content input, .modal-content button { width:100%; padding:10px; margin:5px 0; }
+.modal-content button { background:#28a745; color:white; border:none; }
+.modal-content button:hover { background:#218838; }
+.close { position:absolute; right:10px; top:10px; font-size:22px; cursor:pointer; }
+@media screen and (max-width:600px){ .sidebar { width:100%; height:auto; position:relative; } .main { margin-left:0; } #addProductBtn { top:0; } }
+img.product-image { width:50px; height:50px; object-fit:cover; border-radius:5px; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<h2>Admin Panel</h2>
+<a href="products.html">View Products</a>
+<a href="users.html">View Users</a>
+<button id="logoutBtn" onclick="logout()">Logout</button>
+</div>
+
+<div class="main">
+<h1>Manage Products</h1>
+
+<div class="table-container">
+<button id="addProductBtn" type="button" onclick="openModal()" aria-label="Add Product"></button>
+
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Description</th>
+<th>Price</th>
+<th>Image</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="productsTable"></tbody>
+</table>
+</div>
+</div>
+
+<div id="productModal" class="modal">
+<div class="modal-content">
+<span class="close" onclick="closeModal()">&times;</span>
+<h2 id="modalTitle">Add Product</h2>
+<form id="productForm">
+<input type="hidden" id="productId">
+<input type="text" id="name" placeholder="Product Name" required>
+<input type="text" id="description" placeholder="Product Description" required>
+<input type="number" id="price" placeholder="Product Price" required>
+<input type="file" id="image" accept="image/*">
+<button type="submit">Save</button>
+</form>
+</div>
+</div>
+
+<script>
+const productApi = 'http://localhost:8080/api/products';
+
+function openModal(){
+  document.getElementById('productModal').style.display='block';
+  document.getElementById('modalTitle').innerText='Add Product';
+  document.getElementById('productForm').reset();
+  document.getElementById('productId').value='';
+}
+
+function closeModal(){ document.getElementById('productModal').style.display='none'; }
+
+window.onclick=function(e){ if(e.target==document.getElementById('productModal')) closeModal(); }
+
+function loadProducts(){
+  fetch(productApi).then(res=>res.json()).then(products=>{
+    const tbody=document.getElementById('productsTable'); tbody.innerHTML='';
+    products.forEach(p=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${p.id}</td>
+        <td>${p.name}</td>
+        <td>${p.description}</td>
+        <td>${p.price}</td>
+        <td>${p.imageBase64?`<img class="product-image" src="${p.imageBase64}">`:'No Image'}</td>
+        <td class="actions">
+        <button onclick="editProduct(${p.id}, '${p.name}', '${p.description}', ${p.price})">Edit</button>
+        <button onclick="deleteProduct(${p.id})">Delete</button></td>`;
+      tbody.appendChild(tr);
+    });
+  });
+}
+
+function editProduct(id,name,desc,price){
+  openModal();
+  document.getElementById('modalTitle').innerText='Edit Product';
+  document.getElementById('productId').value=id;
+  document.getElementById('name').value=name;
+  document.getElementById('description').value=desc;
+  document.getElementById('price').value=price;
+}
+
+function deleteProduct(id){ if(confirm('Delete this product?')) fetch(`${productApi}/${id}`,{method:'DELETE'}).then(()=>loadProducts()); }
+
+function logout(){ localStorage.clear(); window.location.href='../admin-login.html'; }
+
+document.getElementById('productForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const id=document.getElementById('productId').value;
+  const fileInput=document.getElementById('image');
+  const reader=new FileReader();
+  reader.onload=function(){
+    const product={
+      name:document.getElementById('name').value,
+      description:document.getElementById('description').value,
+      price:parseFloat(document.getElementById('price').value),
+      imageBase64:reader.result
+    };
+    fetch(id?`${productApi}/${id}`:productApi,{
+      method:id?'PUT':'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(product)
+    }).then(()=>{ closeModal(); loadProducts(); });
+  };
+  if(fileInput.files[0]) reader.readAsDataURL(fileInput.files[0]);
+  else reader.onload();
+});
+
+window.onload=loadProducts;
+</script>
+
+</body>
+</html>

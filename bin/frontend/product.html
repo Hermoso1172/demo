@@ -1,0 +1,54 @@
+<link rel="stylesheet" href="style.css">
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products</title>
+</head>
+<body>
+    <h1>Available Products</h1>
+
+    <table border="1" id="productsTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Price ($)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Products will be added here -->
+        </tbody>
+    </table>
+
+    <script>
+        const apiUrl = 'http://localhost:8080/api/products';
+
+        function loadProducts() {
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(products => {
+                    const tbody = document.querySelector('#productsTable tbody');
+                    tbody.innerHTML = ''; // clear previous rows
+
+                    products.forEach(p => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${p.id}</td>
+                            <td>${p.name}</td>
+                            <td>${p.description}</td>
+                            <td>${p.price}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(err => console.error('Error loading products:', err));
+        }
+
+        // Load products when page loads
+        window.onload = loadProducts;
+    </script>
+</body>
+</html>

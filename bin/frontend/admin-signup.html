@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Sign Up</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Admin Sign Up</h1>
+
+    <form id="adminSignupForm">
+        <label for="username">Username:</label>
+        <input type="text" id="username" placeholder="Enter username" required>
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" placeholder="Enter password" required>
+
+        <button type="submit">Register</button>
+    </form>
+
+    <p style="text-align:center;">Already have an account? <a href="admin-login.html">Login</a></p>
+
+    <script>
+        const apiUrl = 'http://localhost:8080/api/admin/register';
+
+        document.getElementById('adminSignupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const admin = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value
+            };
+
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(admin)
+            })
+            .then(res => res.text())
+            .then(status => {
+                if (status === "success") {
+                    alert('Admin registration successful! You can now log in.');
+                    window.location.href = 'admin-login.html';
+                } else if (status === "exists") {
+                    alert('Username already exists. Choose another one.');
+                } else {
+                    alert('Something went wrong.');
+                }
+            })
+            .catch(err => console.error(err));
+        });
+    </script>
+</body>
+</html>
